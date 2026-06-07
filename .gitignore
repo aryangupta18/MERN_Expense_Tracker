@@ -4,3 +4,4 @@ backend/package-lock.json
 doc.md
 features.md
 techStack.md
+.env
