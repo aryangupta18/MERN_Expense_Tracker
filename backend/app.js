@@ -3,6 +3,7 @@ dotenv.config();
 const mongoose = require('mongoose')
 const express = require("express");
 const userRoute = require("./routes/userRouter");
+const errorHandler = require("./middleware/errorHandler");
  
 const port = 5000;
 const app = express();
@@ -17,11 +18,13 @@ mongoose
     console.log("DB connection failed");
   });
 
-//! middleware
+//! middlewares
 app.use(express.json()) 
 
 app.use("/", userRoute);
 
+//! error handler middleware must be below all your routes 
+app.use(errorHandler)
 
 app.listen(port, () =>
   console.log(`server running on the port ${port} at http://localhost:${port}`),
