@@ -35,6 +35,7 @@ const userController = {
     res.json({ username: user.username, email: user.email, id: user._id });
   }),
 
+  //! login
   login: asynchandler(async (req, res) => {
     const { email, password } = req.body;
 
@@ -65,6 +66,52 @@ const userController = {
       token,
       id: user._id,
     });
+  }),
+
+  //! profile
+  profile: asynchandler(async (req, res) => {
+    const user = await User.findById("6a2564f688539bb34a80db92");
+    if (!user) {
+      res.status(404);
+      throw new Error("User not found");
+    }
+    res.json(user);
+  }),
+
+  //! changing password
+  changePassword: asynchandler(async (req, res) => {
+    const { newPassword } = req.body;
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      res.status(400);
+      throw new Error("user not found");
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+    user.password = hashedPassword;
+
+    await user.save();
+
+    res.json({ message: "password changed successfully" });
+  }),
+
+  //! update profile
+  updateProfile: asynchandler(async (req, res) => {
+    const { email, username } = req.body;
+    const updatedUser = await User.findByIdAndUpdate(
+      req.user.id,
+      {
+        username,
+        email,
+      },
+      {
+        new: true,
+      },
+    );
+    res.json({message: "user profile updated successfully", updatedUser});
   }),
 };
 
