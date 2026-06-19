@@ -5,6 +5,7 @@ const express = require("express");
 const userRoute = require("./routes/userRouter");
 const categoryRoute = require("./routes/categoryRoute");
 const errorHandler = require("./middleware/errorHandler");
+const transactionRoute = require("./routes/transactionRoute");
 
 const port = 5000;
 const app = express();
@@ -24,6 +25,7 @@ app.use(express.json());
 
 app.use("/", userRoute);
 app.use("/", categoryRoute);
+app.use("/", transactionRoute);
 
 //! error handler middleware must be below all your routes
 app.use(errorHandler);

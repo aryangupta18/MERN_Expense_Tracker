@@ -6,6 +6,8 @@ const auth = require("../middleware/auth");
 const categoryRoute = express.Router();
 
 categoryRoute.post("/category/create", auth, categoryController.create);
-categoryRoute.get("/category/all", categoryController.fetch);
+categoryRoute.get("/category/all", auth,  categoryController.fetch);
+categoryRoute.put("/category/update/:id", auth,  categoryController.update);
+categoryRoute.delete("/category/delete/:id", auth,  categoryController.delete);
 
 module.exports = categoryRoute;

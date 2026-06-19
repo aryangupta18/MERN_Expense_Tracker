@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const transactionSchema = new mongoose.Schema(
     {
         user: {
-            type: Mongoose.Schema.Types.ObjectId,
+            type: mongoose.Schema.Types.ObjectId,
             ref: "User",
             required: true,
         },
@@ -15,11 +15,17 @@ const transactionSchema = new mongoose.Schema(
         category: {
             type: String,
             required: true,
-            default: "Uncategorized"
         },
         amount: {
             type: Number,
             required: true
+        },
+        date:{
+            type: Date,
+            required: true,
+        },
+        description: {
+            type: String,
         }
     },
     {
@@ -27,4 +33,4 @@ const transactionSchema = new mongoose.Schema(
     }
 );
 
-module.exports.default = mongoose.model("Transaction", transactionSchema)
+module.exports = mongoose.model("Transaction", transactionSchema)

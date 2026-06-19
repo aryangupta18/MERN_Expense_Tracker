@@ -1,5 +1,6 @@
 const asynchandler = require("express-async-handler");
-const Category = require("../model/Category")
+const Category = require("../model/Category");
+const Transaction = require("../model/Transaction");
 
 const categoryController = {
   //! creating category
@@ -23,25 +24,68 @@ const categoryController = {
       name: normalisedname,
       user: req.user.id,
     });
-    if(categ){
-        throw new Error('category'+ categ.name +' already exist')
+    if (categ) {
+      throw new Error("category" + categ.name + " already exist");
     }
 
     const createCategory = await Category.create({
-        name: normalisedname,
-        type,
-        user: req.user.id
-    })
+      name: normalisedname,
+      type,
+      user: req.user.id,
+    });
 
-    res.status(200).json(createCategory)
+    res.status(200).json(createCategory);
   }),
   //! fetching category
   fetch: asynchandler(async (req, res) => {
-    const category = await Category.find({user: req.user.id})
-    res.status(200).json(category)
+    const category = await Category.find({ user: req.user.id });
+    res.status(200).json(category);
   }),
   //! updating category
+  update: asynchandler(async (req, res) => {
+    const category = await Category.findById(req.params.id);
+    const { type, name } = req.body;
+    const normalizedname = name?.toLowerCase();
+    const oldname = category.name;
+    if (category && category.user.toString() === req.user.id.toString()) {
+      if (type) category.type = type;
+      if (name) category.name = normalizedname;
+      const updatedCategory = await category.save();
+      //! update category name in transaction collection
+      if (oldname !== updatedCategory.name) {
+        await Transaction.updateMany(
+          {
+            user: req.user.id,
+            category: oldname,
+          },
+          { $set: { category: updatedCategory.name } },
+        );
+      }
+      res.json(updatedCategory);
+    } else {
+      res.status(404);
+      throw new Error("category not found");
+    }
+  }),
   //! deleting category
+  delete: asynchandler(async (req, res) => {
+    const category = await Category.findById(req.params.id);
+    if (category && category.user.toString() === req.user.id.toString()) {
+      const defaultcategory = "uncategorized"
+      await Transaction.updateMany(
+        {
+          user: req.user.id,
+          category: category.name,
+        },
+        { $set: { category: defaultcategory } },
+      );
+      await Category.findByIdAndDelete(req.params.id);
+      res.json({ message: "category deleted" });
+    } else {
+      res.status(404);
+      throw new Error("category not found");
+    }
+  }),
 };
 
 module.exports = categoryController;
